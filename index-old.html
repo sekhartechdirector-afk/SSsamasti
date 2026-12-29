@@ -683,7 +683,7 @@ section[id]{scroll-margin-top:calc(var(--hh) + 8px)}
     <div class="om">ॐ</div>
     <strong>Sanatana Sadhaka Samasti</strong>
     <p>సాధన • సంస్కారం • సేవ • సమిష్టి కృషి</p>
-    <p id="visitors" style="display:none;margin:12px 0 6px;font-size:1.1em">🙏 సందర్శకుల సంఖ్య: <strong id="visitorCount">…</strong></p>
+    <p id="visitors" style="margin:12px 0 6px;font-size:1.1em">🙏 సందర్శకుల సంఖ్య: <strong id="visitorCount">…</strong></p>
     <nav aria-label="ఫుటర్ లింకులు"><a href="#home">మహాశయులు</a><a href="#library">బోధనలు</a><a href="#people">ప్రముఖులు</a><a href="#about">మా గురించి</a><a href="#activities">కార్యక్రమాలు</a><a href="#feedback">అభిప్రాయం</a><a href="#disclaimer">Disclaimer</a><a href="#contact">సంప్రదింపు</a></nav>
     <small>© <span id="year">2026</span> Sanatana Sadhaka Samasti. All rights reserved.</small>
   </div>
@@ -2953,23 +2953,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var z=docum
   var WS='sssamisti',NAME='site-visitors',today=new Date().toISOString().slice(0,10),seen=null;
   try{seen=localStorage.getItem('sss_counted')}catch(e){}
   var inc=seen!==today;
-  function show(v){if(v==null||isNaN(v))return false;num.textContent=Number(v).toLocaleString('en-IN');box.style.display='block';return true}
+  function show(v){v=Number(v);if(!isFinite(v)||v<0)return false;num.textContent=v.toLocaleString('en-IN');return true}
   function done(){if(inc){try{localStorage.setItem('sss_counted',today)}catch(e){}}}
-  function viaRest(){
-    var u='https://api.counterapi.dev/v1/'+WS+'/'+NAME+(inc?'/up':'/');
-    return fetch(u).then(function(r){return r.json()}).then(function(j){if(show(j.count)){done();return true}throw 0});
-  }
-  function viaLib(){
-    return new Promise(function(res,rej){
-      var sc=document.createElement('script');
-      sc.src='https://cdn.jsdelivr.net/npm/counterapi/dist/counter.browser.min.js';
-      sc.onerror=rej;
-      sc.onload=function(){try{var c=new Counter({workspace:WS,timeout:8000});
-        (inc?c.up(NAME):c.get(NAME)).then(function(r){if(show(r&&r.value)){done();res()}else rej()}).catch(rej)}catch(e){rej(e)}};
-      document.head.appendChild(sc);
-    });
-  }
-  (window.fetch?viaRest():Promise.reject()).catch(function(){return viaLib()}).catch(function(){});
+  function get(url,key){return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!show(j[key]))throw 0;done()})}
+  function A(){return get('https://api.counterapi.dev/v1/'+WS+'/'+NAME+(inc?'/up':'/'),'count')}
+  function B(){return get('https://abacus.jasoncameron.dev/'+(inc?'hit':'get')+'/'+WS+'/'+NAME,'value')}
+  function C(){return new Promise(function(res,rej){
+    var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/counterapi/dist/counter.browser.min.js';sc.onerror=rej;
+    sc.onload=function(){try{var c=new Counter({workspace:WS,timeout:8000});(inc?c.up(NAME):c.get(NAME)).then(function(r){if(show(r&&r.value)){done();res()}else rej()}).catch(rej)}catch(e){rej(e)}};
+    document.head.appendChild(sc)})}
+  A().catch(B).catch(C).catch(function(){num.textContent='—'});
 })();
 </script>
 <script>
